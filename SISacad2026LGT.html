@@ -554,7 +554,7 @@
 
     var DEFAULT_DATA = {
       users:[{id:'u1',username:'admin',passwordHash:'c81da252bb0cdc8b1fbbb1ca80a97775b204b336d461718d791ebc5897bf581f',role:'admin',permissions:{all:true},headTeacherCourse:''},{id:'u2',username:'jmolina',passwordHash:'75a2916ba989770d39bacb60f0cbfd6432bc55d0e0f860e47e5c54661e065299',role:'admin',permissions:{all:true},headTeacherCourse:''}],
-      students:{},grades:{},attendance:{},observations:{},_citations:[],_subjectGroups:{},_schoolYear:{start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-05-01','2026-05-21','2026-05-22','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08']},
+      students:{},grades:{},attendance:{},observations:{},_citations:[],_subjectGroups:{},_schoolYear:{start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-04-03','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-05-07','2026-05-08','2026-05-09','2026-05-10','2026-05-11','2026-05-12','2026-05-13','2026-05-14','2026-05-15','2026-05-16','2026-05-17','2026-05-18','2026-05-19','2026-05-20','2026-05-21','2026-05-22','2026-06-19','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08','2026-12-12','2026-12-16','2026-12-20']},
       gasUrl:'https://script.google.com/macros/s/AKfycbxca1-haAmN5Brdo6wFAZ5_E2slPJJECxFkL7xywzklg100Lf4Ry8gd6fMrzmaZunn3JA/exec',
       activityLog:[]
     };
@@ -586,17 +586,18 @@
     // migrate students to expanded fields
     (function migrateStudents(){
       var changed=false;
-      if(!appData._schoolYear){appData._schoolYear={start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-05-01','2026-05-21','2026-05-22','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08']};changed=true;}
+      if(!appData._schoolYear){appData._schoolYear={start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-04-03','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-05-07','2026-05-08','2026-05-09','2026-05-10','2026-05-11','2026-05-12','2026-05-13','2026-05-14','2026-05-15','2026-05-16','2026-05-17','2026-05-18','2026-05-19','2026-05-20','2026-05-21','2026-05-22','2026-06-19','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08','2026-12-12','2026-12-16','2026-12-20']};changed=true;}
       else{
-        if(!appData._schoolYear.holidays){appData._schoolYear.holidays=[];changed=true;}
-        if(appData._schoolYear.holidays.indexOf('2026-05-22')<0){appData._schoolYear.holidays.push('2026-05-22');changed=true;}
-        if(appData._schoolYear.holidays.indexOf('2026-07-17')<0){appData._schoolYear.holidays.push('2026-07-17');changed=true;}
+        if(!appData._schoolYear.holidays){appData._schoolYear.holidays=[];}
+        var schoolHolidays=['2026-04-03','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-05-07','2026-05-08','2026-05-09','2026-05-10','2026-05-11','2026-05-12','2026-05-13','2026-05-14','2026-05-15','2026-05-16','2026-05-17','2026-05-18','2026-05-19','2026-05-20','2026-05-21','2026-05-22','2026-06-19','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08','2026-12-12','2026-12-16','2026-12-20'];
+        schoolHolidays.forEach(function(h){if(appData._schoolYear.holidays.indexOf(h)<0){appData._schoolYear.holidays.push(h);changed=true;}});
         if(!appData._schoolYear.end4medio){appData._schoolYear.end4medio='2026-11-20';changed=true;}
         if(appData._schoolYear.winterStart!=='2026-06-22'){appData._schoolYear.winterStart='2026-06-22';appData._schoolYear.winterEnd='2026-07-03';changed=true;}
       }
       Object.keys(appData.students).forEach(function(c){
         appData.students[c].forEach(function(s){
           if(!s.rut){s.rut='';changed=true;}
+          if(!s.enrolledAt){s.enrolledAt='2026-03-04';changed=true;}
           if(!s.ap1_nombre){s.ap1_nombre='';s.ap1_rut='';s.ap1_parentesco='';s.ap1_fono='';s.ap1_email='';s.ap1_direccion='';changed=true;}
           if(!s.ap2_nombre){s.ap2_nombre='';s.ap2_rut='';s.ap2_parentesco='';s.ap2_fono='';s.ap2_email='';changed=true;}
           if(!s.condiciones){s.condiciones='';changed=true;}
@@ -894,7 +895,7 @@
     }
     function parseLocalDate(s){var p=s.split('-');return new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));}
     function toDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-    function getSchoolYear(){return appData._schoolYear||{start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-05-01','2026-05-21','2026-05-22','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08']};}
+    function getSchoolYear(){return appData._schoolYear||{start:'2026-03-04',end:'2026-12-18',end4medio:'2026-11-20',winterStart:'2026-06-22',winterEnd:'2026-07-03',holidays:['2026-04-03','2026-05-01','2026-05-02','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-05-07','2026-05-08','2026-05-09','2026-05-10','2026-05-11','2026-05-12','2026-05-13','2026-05-14','2026-05-15','2026-05-16','2026-05-17','2026-05-18','2026-05-19','2026-05-20','2026-05-21','2026-05-22','2026-06-19','2026-06-29','2026-07-16','2026-07-17','2026-08-15','2026-09-18','2026-09-19','2026-10-12','2026-10-31','2026-11-01','2026-12-08','2026-12-12','2026-12-16','2026-12-20']};}
     function getSchoolDays(cid){
       var sy=getSchoolYear(),days=[],start=parseLocalDate(sy.start);
       var is4Medio=cid&&(cid.indexOf('4MC')>=0||cid.indexOf('4A')>=0||cid.indexOf('4B')>=0);
@@ -980,11 +981,11 @@
       var students=appData.students[cid]||[];
       document.getElementById('attDayLabel').textContent='Día: '+date;
       if(!students.length){cont.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted);">Sin alumnos</div>';return;}
-      // Pre-guardar "presente" para todos los alumnos sin registro en esta fecha
+      // Pre-guardar "presente" solo para alumnos desde su fecha de matricula
       var changed=false;
       students.forEach(function(s){
         if(!appData.attendance[cid][s.id]){appData.attendance[cid][s.id]={};changed=true;}
-        if(!appData.attendance[cid][s.id][date]){appData.attendance[cid][s.id][date]='presente';changed=true;}
+        if(!appData.attendance[cid][s.id][date]&&(!s.enrolledAt||date>=s.enrolledAt)){appData.attendance[cid][s.id][date]='presente';changed=true;}
       });
       if(changed)saveData();
       var h='<table><thead><tr><th>N°</th><th>Estudiante</th><th>Estado</th><th>% Asistencia</th><th>Alertas</th></tr></thead><tbody>';
@@ -1005,6 +1006,8 @@
     }
     function chgAtt(sel) {
       var s=sel.dataset.sid,c=sel.dataset.course,d=sel.dataset.date,v=sel.value;
+      var arr=appData.students[c];var ss=arr?arr.find(function(x){return x.id===s;}):null;var enr=(ss&&ss.enrolledAt)||'';
+      if(enr&&d<enr){showToast('La asistencia solo se registra desde la fecha de matricula',true);loadAttendanceView();return;}
       if(!appData.attendance[c])appData.attendance[c]={};
       if(!appData.attendance[c][s])appData.attendance[c][s]={};
       appData.attendance[c][s][d]=v;saveData();
@@ -1023,7 +1026,12 @@
     function getAttStats(cid,sid) {
       var r={presente:0,ausente:0,atrasado:0,justificado:0,total:0};
       if(!appData.attendance||!appData.attendance[cid]||!appData.attendance[cid][sid])return r;
-      Object.keys(appData.attendance[cid][sid]).forEach(function(d){var st=appData.attendance[cid][sid][d];if(r[st]!==undefined)r[st]++;r.total++;});
+      Object.keys(appData.attendance[cid][sid]).forEach(function(d){
+        var enr='';
+        var arr=appData.students[cid];if(arr){var ss=arr.find(function(x){return x.id===sid;});if(ss)enr=ss.enrolledAt||'';}
+        if(enr&&d<enr)return;
+        var st=appData.attendance[cid][sid][d];if(r[st]!==undefined)r[st]++;r.total++;
+      });
       return r;
     }
 
@@ -1225,7 +1233,7 @@
       var c=document.getElementById('studentCourseSelect').value,n=document.getElementById('newStudentName').value.trim();
       if(!n){showToast('Ingrese nombre del alumno',true);return;}
       if(appData.students[c].find(function(s){return s.name.toLowerCase()===n.toLowerCase();})){showToast('Alumno ya existe en este curso',true);return;}
-      appData.students[c].push({id:generateId(),name:n});saveData();renderStudents();updateStats();
+      appData.students[c].push({id:generateId(),name:n,enrolledAt:getToday()});saveData();renderStudents();updateStats();
       logActivity('AGREGAR_ALUMNO', 'Agregó alumno: '+n+' al curso '+c);
       document.getElementById('newStudentName').value='';showToast('Alumno agregado correctamente');
     }
@@ -1248,7 +1256,7 @@
       reader.onload=function(e){
         var lines=e.target.result.split('\n').filter(function(l){return l.trim();});
         var c=document.getElementById('studentCourseSelect').value,cnt=0;
-        lines.forEach(function(line){var n=line.trim();if(n&&n.length>3&&!appData.students[c].find(function(s){return s.name.toLowerCase()===n.toLowerCase();})){appData.students[c].push({id:generateId(),name:n});cnt++;}});
+        lines.forEach(function(line){var n=line.trim();if(n&&n.length>3&&!appData.students[c].find(function(s){return s.name.toLowerCase()===n.toLowerCase();})){appData.students[c].push({id:generateId(),name:n,enrolledAt:getToday()});cnt++;}});
         saveData();renderStudents();updateStats();showToast(cnt+' alumnos importados correctamente');input.value='';
       };
       reader.readAsText(file);
