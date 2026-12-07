@@ -22,6 +22,7 @@
 
 #### Asistencia:
 - Asistencia solo desde la fecha de matricula del alumno (2026-03-04 para la mayoria)
+- Fecha de matricula editable desde la ficha del alumno (campo `sf_enrolledAt`)
 
 ---
 
