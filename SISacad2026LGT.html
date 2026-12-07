@@ -258,6 +258,7 @@
     <div class="nav-tabs no-print">
       <button class="nav-tab active" data-tab="notas">Notas</button>
       <button class="nav-tab" data-tab="asistencia">Asistencia</button>
+      <button class="nav-tab" data-tab="asistgrid">Pasar Asistencia</button>
       <button class="nav-tab" data-tab="estadisticas">Estadísticas</button>
       <button class="nav-tab" data-tab="asignaturas">Asignaturas</button>
       <button class="nav-tab" data-tab="alumnos">Alumnos</button>
@@ -326,6 +327,20 @@
         </div>
         <div id="attendanceStatsContainer" class="hidden">
           <div class="card"><h3>Estadísticas de Asistencia</h3><div id="attendanceStatsContent"></div></div>
+        </div>
+      </div>
+
+      <div id="tab-asistgrid" class="tab-content hidden">
+        <div class="card no-print">
+          <h3>Pasar Asistencia (Listado Mensual)</h3>
+          <p style="color:var(--muted);margin-bottom:0.5rem;">Listado de alumnos frente a los días hábiles del mes. Clic en una celda para marcar Presente.</p>
+          <div class="grid-2">
+            <div class="form-group"><label>Curso:</label><select id="attGridCourseSelect" onchange="attGridCourseChange()"></select></div>
+            <div class="form-group"><label>Mes:</label><select id="attGridMonthSelect" onchange="attGridRender()"></select></div>
+          </div>
+        </div>
+        <div class="card">
+          <div id="attGridContainer" class="table-container"></div>
         </div>
       </div>
 
@@ -751,6 +766,7 @@
             case'alumnos':loadStudentCourses();updateStats();break;
             case'asignaturas':loadSubjectCourses();break;
             case'asistencia':loadAttendanceTab();break;
+            case'asistgrid':attGridLoadCourses();attGridRender();break;
             case'estadisticas':loadStatsTab();break;
             case'certificados':loadCertificateCourses();break;
             case'citaciones':loadCitacionesTab();break;
@@ -761,11 +777,15 @@
       });
       document.querySelectorAll('.nav-tab').forEach(function(t){
         var mod=t.dataset.tab==='asignaturas'?'notas':t.dataset.tab;
+        var permOk=false;
         if(t.dataset.tab==='registro'){
-          t.style.display=(currentUser&&currentUser.role==='admin')?'':'none';
+          permOk=(currentUser&&currentUser.role==='admin');
+        } else if(t.dataset.tab==='asistgrid'){
+          permOk=hasPerm('asistencia');
         } else {
-          t.style.display=hasPerm(mod)?'':'none';
+          permOk=hasPerm(mod);
         }
+        t.style.display=permOk?'':'none';
       });
       updateStats(); loadCourseSelects();
     }
@@ -1021,6 +1041,56 @@
       updateStats();
       logActivity('GUARDAR_ASISTENCIA', 'Asistencia guardada en '+curso);
       showToast('Asistencia guardada correctamente');
+    }
+
+    function attGridLoadCourses(){
+      var sel=document.getElementById('attGridCourseSelect');
+      if(sel){sel.innerHTML='<option value="">Seleccione curso primero</option>'+getOpts();}
+      var ms=document.getElementById('attGridMonthSelect');
+      if(ms){ms.innerHTML='<option value="">Seleccione mes primero</option>';}
+    }
+    function attGridCourseChange(){
+      var cid=document.getElementById('attGridCourseSelect').value;
+      var ms=document.getElementById('attGridMonthSelect');
+      if(cid){ms.innerHTML='<option value="">Seleccione mes primero</option>'+getSchoolMonths(cid).map(function(m){return'<option value="'+m.key+'">'+m.label+'</option>';}).join('');}
+      attGridRender();
+    }
+    function attGridRender(){
+      var cid=document.getElementById('attGridCourseSelect').value, ms=document.getElementById('attGridMonthSelect').value;
+      var cont=document.getElementById('attGridContainer');
+      if(!cid){cont.innerHTML='<p style="color:var(--muted);padding:1rem;">Seleccione curso primero</p>';return;}
+      if(!ms){cont.innerHTML='<p style="color:var(--muted);padding:1rem;">Seleccione mes primero</p>';return;}
+      var days=getSchoolDays(cid).filter(function(d){return d.startsWith(ms);});
+      var students=appData.students[cid]||[];
+      if(!days.length){cont.innerHTML='<p style="color:var(--muted);padding:1rem;">Sin días hábiles en el mes seleccionado</p>';return;}
+      if(!students.length){cont.innerHTML='<p style="color:var(--muted);padding:1rem;">Sin alumnos en este curso</p>';return;}
+      var h='<div class="table-container"><table style="border-collapse:collapse;width:100%;font-size:0.8rem;"><thead><tr><th>Alumno</th>';
+      days.forEach(function(d){h+='<th style="padding:0.35rem;background:#2563eb;color:#fff;border:1px solid #1e40af;min-width:56px;text-align:center;border-radius:4px;">'+d.substring(8)+'</th>';});
+      h+='</tr></thead><tbody>';
+      students.forEach(function(s){
+        h+='<tr><td style="text-align:left;font-weight:600;padding:0.35rem;">'+s.name+'</td>';
+        days.forEach(function(d){
+          var st=(appData.attendance[cid]&&appData.attendance[cid][s.id])?(appData.attendance[cid][s.id][d]||''):'';
+          var bg=st==='presente'?'#d1fae5':(st==='ausente'?'#fee2f2':(st==='atrasado'?'#fef3c7':(st==='justificado'?'#dbeafe':'#f8fafc')));
+          var mark=st==='presente'?'✓':(st||'');
+          var clickAttr='onclick="attGridCellClick(this)" data-cid="'+cid+'" data-sid="'+s.id+'" data-date="'+d+'"';
+          h+='<td '+clickAttr+' style="border:1px solid #e2e8f0;padding:0.35rem;text-align:center;cursor:pointer;background:'+bg+';font-weight:'+(st==='presente'?'bold':'normal')+';">'+mark+'</td>';
+        });
+        h+='</tr>';
+      });
+      h+='</tbody></table></div>';
+      cont.innerHTML=h;
+    }
+    function attGridCellClick(el){
+      var cid=el.dataset.cid, sid=el.dataset.sid, d=el.dataset.date;
+      var arr=appData.students[cid];var ss=arr?arr.find(function(x){return x.id===sid;}):null;var enr=(ss&&ss.enrolledAt)||'';
+      if(enr&&d<enr){showToast('La asistencia solo se registra desde la fecha de matricula',true);return;}
+      if(!appData.attendance[cid])appData.attendance[cid]={};
+      if(!appData.attendance[cid][sid])appData.attendance[cid][sid]={};
+      if(appData.attendance[cid][sid][d]==='presente'){delete appData.attendance[cid][sid][d];}
+      else{appData.attendance[cid][sid][d]='presente';}
+      saveData();
+      attGridRender();
     }
 
     function getAttStats(cid,sid) {
