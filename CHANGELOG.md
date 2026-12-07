@@ -28,6 +28,9 @@
 - Manual actualizado con imagenes (logos Liceo y SLEP)
 - Capturas de pantalla pendientes (bloqueo del navegador para capturas)
 
+#### Nuevas vistas:
+- Vista "Pasar Asistencia" (listado de alumnos vs. días hábiles del mes, clic en celda para marcar Presente)
+
 ---
 
 ## Version  - 2026-10-01
