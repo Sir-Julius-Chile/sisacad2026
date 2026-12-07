@@ -4,6 +4,9 @@
 Liceo Gastronomía y Turismo de Quilpué
 SLEP Marga Marga
 
+![Liceo Gastronomía y Turismo](sis_cert_LGT/logo_liceo.png)
+![SLEP Marga Marga](sis_cert_LGT/logo_slep.png)
+
 ---
 
 ## Tabla de Contenidos
