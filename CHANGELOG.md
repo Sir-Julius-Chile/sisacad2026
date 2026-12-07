@@ -1,5 +1,30 @@
 # Registro de Cambios - SISacad2026LGT
 
+## Version  - 2026-12-07
+
+### Cambios detectados automaticamente:
+
+#### Funciones nuevas:
+- logActivity
+- loadActivityLog
+- exportActivityLog
+
+#### Funciones modificadas:
+- getAttStats
+- chgAtt
+- loadAttendanceView
+- addStudent
+- importCSV
+- migrateStudents
+
+#### Calendario:
+- Feriados agregados: 2026-04-03, 2026-05-01 a 2026-05-21, 2026-06-19, 2026-12-12, 2026-12-16, 2026-12-20
+
+#### Asistencia:
+- Asistencia solo desde la fecha de matricula del alumno (2026-03-04 para la mayoria)
+
+---
+
 ## Version  - 2026-10-01
 
 ### Cambios detectados automaticamente:
