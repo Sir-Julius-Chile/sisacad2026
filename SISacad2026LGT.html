@@ -1271,6 +1271,7 @@
         var div=document.createElement('div');div.id='studentFichaModal';div.className='modal-overlay hidden';
         div.innerHTML='<div class="modal-content" style="max-width:550px;"><div class="flex"><h3>Ficha del Alumno</h3><button class="btn-muted" onclick="this.closest(\'.modal-overlay\').classList.add(\'hidden\')">✕</button></div>'+
           '<div class="grid-2"><div class="form-group"><label>RUT:</label><input type="text" id="sf_rut" placeholder="12.345.678-9"></div></div>'+
+          '<div class="form-group" style="margin-top:0.75rem;"><label>Fecha de Matricula:</label><input type="date" id="sf_enrolledAt" style="width:100%;padding:0.5rem;border:1px solid var(--border);border-radius:6px;font-size:0.85rem;"></div>'+
           '<h4 style="margin:0.5rem 0 0.25rem;">Apoderado Principal</h4>'+
           '<div class="grid-2"><div class="form-group"><label>Nombre:</label><input type="text" id="sf_a1nom" placeholder="Nombre completo"></div><div class="form-group"><label>RUT:</label><input type="text" id="sf_a1rut" placeholder="12.345.678-9"></div></div>'+
           '<div class="grid-2"><div class="form-group"><label>Parentesco:</label><input type="text" id="sf_a1par" placeholder="Madre/Padre/Tutor"></div><div class="form-group"><label>Teléfono:</label><input type="text" id="sf_a1fono" placeholder="+56 9 1234 5678"></div></div>'+
@@ -1286,6 +1287,7 @@
         document.body.appendChild(div);
       }
       document.getElementById('sf_rut').value=s.rut||'';
+      document.getElementById('sf_enrolledAt').value=s.enrolledAt||'';
       document.getElementById('sf_a1nom').value=s.ap1_nombre||'';
       document.getElementById('sf_a1rut').value=s.ap1_rut||'';
       document.getElementById('sf_a1par').value=s.ap1_parentesco||'';
@@ -1308,6 +1310,7 @@
       var s=appData.students[cid].find(function(x){return x.id===sid;});
       if(!s)return;
       s.rut=document.getElementById('sf_rut').value.trim();
+      s.enrolledAt=document.getElementById('sf_enrolledAt').value||'';
       s.ap1_nombre=document.getElementById('sf_a1nom').value.trim();
       s.ap1_rut=document.getElementById('sf_a1rut').value.trim();
       s.ap1_parentesco=document.getElementById('sf_a1par').value.trim();
